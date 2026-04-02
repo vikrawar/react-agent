@@ -1,0 +1,13 @@
+# Environments
+.env
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+
+# IDE / Editor
+.cursor/
+
+# OS
+.DS_Store
