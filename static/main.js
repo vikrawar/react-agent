@@ -11,6 +11,18 @@
   const messageEl = document.getElementById("message");
   const submitBtn = document.getElementById("submit");
   const errorEl  = document.getElementById("error");
+  const clearBtn  = document.getElementById("clear-btn");
+
+  /*
+    Calls: DELETE /api/history
+    On success: wipes server-side conversation memory and resets the chat UI
+  */
+  clearBtn.addEventListener("click", async function () {
+    await fetch("/api/history", { method: "DELETE" });
+    // Remove all message bubbles, show empty state again
+    Array.from(chatArea.querySelectorAll(".message")).forEach(function (el) { el.remove(); });
+    if (emptyState) emptyState.style.display = "";
+  });
 
   // Auto-resize the textarea as the user types
   messageEl.addEventListener("input", function () {

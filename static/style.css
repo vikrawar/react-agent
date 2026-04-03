@@ -78,6 +78,26 @@ body {
   margin-top: 1px;
 }
 
+#clear-btn {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  color: #d1d5db;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.15s, background 0.15s;
+}
+#clear-btn:hover {
+  color: #dc2626;
+  background: #fef2f2;
+}
+
 /* ── Chat area ── */
 .chat-area {
   flex: 1;

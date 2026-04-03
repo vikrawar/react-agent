@@ -129,9 +129,14 @@ def assistant_message_to_dict(msg) -> dict:
     return out
 
 
-def run_react_loop(user_message: str) -> tuple[str, list[dict]]:
+def run_react_loop(
+    user_message: str, history: list[dict]
+) -> tuple[str, list[dict]]:
     """
     Manual ReAct loop: repeated chat.completions until no tool_calls on the assistant message.
+
+    history: prior [{"role": "user/assistant", "content": ...}] turns prepended after system
+    prompt so the model has conversational context from previous exchanges.
 
     Trace entries use phase 'model' (assistant content + tool_calls summary) or 'tool'
     (one row per tool invocation with observation).
@@ -145,6 +150,7 @@ def run_react_loop(user_message: str) -> tuple[str, list[dict]]:
     client = Groq(api_key=GROQ_API_KEY)
     messages: list[dict] = [
         {"role": "system", "content": SYSTEM_PROMPT},
+        *history,
         {"role": "user", "content": user_message},
     ]
     trace: list[dict] = []
@@ -229,6 +235,10 @@ def run_react_loop(user_message: str) -> tuple[str, list[dict]]:
 
 # --- FastAPI ---
 
+# In-memory conversation history: list of {"role": "user"/"assistant", "content": ...} dicts.
+# Shared across all browser sessions (single-user demo); reset via DELETE /api/history.
+conversation_history: list[dict] = []
+
 app = FastAPI(title="Groq ReAct Agent")
 app.mount(
     "/static",
@@ -249,10 +259,18 @@ def index() -> HTMLResponse:
     return HTMLResponse(content=html)
 
 
+@app.delete("/api/history", status_code=204)
+def clear_history() -> None:
+    """Reset conversation memory (browser 'Clear' button calls this)."""
+    global conversation_history
+    conversation_history = []
+
+
 @app.post("/api/react", response_model=ReactResponse)
 def api_react(body: ReactRequest) -> ReactResponse:
+    global conversation_history
     try:
-        answer, trace = run_react_loop(body.message)
+        answer, trace = run_react_loop(body.message, conversation_history)
     except BadRequestError as exc:
         # Groq tool_use_failed: model printed pseudo tool syntax; retries already tried.
         detail = getattr(exc, "message", str(exc))
@@ -265,4 +283,6 @@ def api_react(body: ReactRequest) -> ReactResponse:
                 f"Provider detail: {detail}"
             ),
         ) from exc
+    conversation_history.append({"role": "user", "content": body.message})
+    conversation_history.append({"role": "assistant", "content": answer})
     return ReactResponse(answer=answer, trace=trace)

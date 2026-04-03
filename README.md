@@ -11,16 +11,17 @@ A minimal, single-page web application demonstrating a ReAct (Reasoning and Acti
   - 🕒 **Server Time**: Fetches current local or UTC time.
   - 🔍 **Web Search**: Uses DuckDuckGo to search the web for real-time facts.
 - **Trace UI**: A simple frontend that shows the agent's step-by-step reasoning and tool execution trace.
+- **Conversation memory** 
 
 ## Setup
 
 1. **Clone the repository and navigate to the project directory.**
 2. **Create a virtual environment and install dependencies:**
-   ```bash
+  ```bash
    python -m venv venv
    source venv/bin/activate
    pip install -r requirements.txt
-   ```
+  ```
 
 ## Configuration
 
@@ -32,11 +33,13 @@ cp .env.example .env
 
 Edit the `.env` file with your settings:
 
-| Variable | Description | Default |
-| :--- | :--- | :--- |
-| `GROQ_API_KEY` | **Required**. Your Groq API key. Get one at [console.groq.com](https://console.groq.com/). | *(empty)* |
-| `GROQ_MODEL` | The Groq model to use for the reasoning engine. | `llama-3.3-70b-versatile` |
-| `MAX_REACT_STEPS` | Maximum number of LLM round-trips (tool calls) allowed per query to prevent infinite loops. | `5` |
+
+| Variable          | Description                                                                                 | Default                   |
+| ----------------- | ------------------------------------------------------------------------------------------- | ------------------------- |
+| `GROQ_API_KEY`    | **Required**. Your Groq API key. Get one at [console.groq.com](https://console.groq.com/).  | *(empty)*                 |
+| `GROQ_MODEL`      | The Groq model to use for the reasoning engine.                                             | `llama-3.3-70b-versatile` |
+| `MAX_REACT_STEPS` | Maximum number of LLM round-trips (tool calls) allowed per query to prevent infinite loops. | `5`                       |
+
 
 ## Running the App
 
